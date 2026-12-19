@@ -1,6 +1,6 @@
 import { db, sql, MetaData, eq } from "astro:db";
 import { defineAction } from "astro:actions";
-import { z } from "astro:schema";
+import { z } from "astro/zod";
 
 export const server = {
   incrementLikes: defineAction({

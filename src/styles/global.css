@@ -12,15 +12,8 @@
     0 8px 24px rgba(var(--gray), 33%), 0 16px 32px rgba(var(--gray), 33%);
 }
 
-@font-face {
-  font-family: "Lato-Light";
-  src: url("/fonts/Lato-Light.ttf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 body {
-  font-family: "Lato-Light";
+  font-family: var(--font-lato);
   margin: 0;
   padding: 0;
   text-align: left;

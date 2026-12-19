@@ -1,4 +1,4 @@
-import { db, MetaData, Comment } from "astro:db";
+import { db, MetaData } from "astro:db";
 
 // https://astro.build/db/seed
 export default async function seed() {

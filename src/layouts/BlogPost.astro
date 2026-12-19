@@ -1,60 +1,65 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "./BaseLayout.astro";
 import Engagement from "../components/Engagement.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 
 type Props = CollectionEntry<"blog">["data"];
 
-const { title, description, heroImage, pubDate } = Astro.props;
+const { title, description, heroImage, pubDate, updatedDate } = Astro.props;
 
-const { id } = Astro.params;
+const { id } = Astro.params as { id: string };
+
+const ogImage = heroImage
+  ? await getImage({
+      src: heroImage,
+      width: 1200,
+      height: 630,
+      fit: "cover",
+      format: "jpg",
+    })
+  : undefined;
 ---
 
-<html lang="en">
-  <head>
-    <BaseHead
-      title="width:"
-      100%;
-      {title}
-      description={description}
-      image={heroImage}
-    />
-  </head>
-
-  <body>
-    <Header />
-    <main class="w-auto max-w-full pt-4">
-      <article>
-        <div class="mx-auto w-full">
-          {
-            heroImage && (
-              <img
-                class="mx-auto"
-                width={"100%"}
-                height={300}
-                src={heroImage}
-                style="object-fit: cover; width: 100%; height: 350px; max-width: 1000px;"
-                alt="hero image"
-              />
-            )
-          }
-        </div>
-        <div class="w-[960px] max-w-full m-auto">
-          <div class="text-center py-2">
-            <h1 class="mb-4">{title}</h1>
-            <div class="flex items-center justify-center mb-4 gap-4">
-              <FormattedDate date={pubDate} />
-              <Engagement blog={id} server:defer />
-            </div>
-            <hr />
+<BaseLayout
+  title={title}
+  description={description}
+  image={ogImage?.src}
+  imageAlt={title}
+  type="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+>
+  <main class="w-auto max-w-full pt-4">
+    <article>
+      <div class="mx-auto w-full">
+        {
+          heroImage && (
+            <Image
+              class="mx-auto"
+              src={heroImage}
+              widths={[500, 1000, 2000]}
+              sizes="(max-width: 1000px) 100vw, 1000px"
+              loading="eager"
+              fetchpriority="high"
+              style="object-fit: cover; width: 100%; height: 350px; max-width: 1000px;"
+              alt={title}
+            />
+          )
+        }
+      </div>
+      <div class="w-[960px] max-w-full m-auto">
+        <div class="text-center py-2">
+          <h1 class="mb-4">{title}</h1>
+          <div class="flex items-center justify-center mb-4 gap-4">
+            <FormattedDate date={pubDate} />
+            <Engagement blog={id} server:defer />
           </div>
-          <slot />
+          <hr />
         </div>
-      </article>
-    </main>
-    <Footer />
-  </body>
-</html>
+        <slot />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

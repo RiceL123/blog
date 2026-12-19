@@ -1,69 +1,66 @@
 ---
-import BaseHead from "../../components/BaseHead.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../../consts";
 import { getCollection } from "astro:content";
-import EngagementReadOnly from "../../components/EngagementReadOnly.astro";
+import { Image } from "astro:assets";
+import Engagement from "../../components/Engagement.astro";
 
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-  </head>
-  <body>
-    <Header />
-    <main class="mx-auto w-[960px]">
-      <ul class="flex flex-wrap gap-4 !list-none p-0">
-        {
-          posts.map((post, index) => (
-            <li
-              class={`${
-                index === 0
-                  ? "w-full mb-4 text-center"
-                  : "md:w-[calc(50%-1rem)]"
-              }`}
-            >
-              <a href={`/blog/${post.id}/`} class="group">
-                <div>
-                  <img
-                    width={720}
-                    height={360}
+<BaseLayout>
+  <main class="mx-auto w-[960px]">
+    <ul class="flex flex-wrap gap-4 !list-none p-0">
+      {
+        posts.map((post, index) => (
+          <li
+            class={`${
+              index === 0
+                ? "w-full mb-4 text-center"
+                : "md:w-[calc(50%-1rem)]"
+            }`}
+          >
+            <a href={`/blog/${post.id}/`} class="group">
+              <div>
+                {post.data.heroImage && (
+                  <Image
+                    widths={[480, 720, 960, 1440]}
+                    sizes={
+                      index === 0
+                        ? "(max-width: 960px) 100vw, 960px"
+                        : "(max-width: 768px) 100vw, 480px"
+                    }
+                    loading={index === 0 ? "eager" : "lazy"}
                     src={post.data.heroImage}
                     alt=""
                     class={`mb-2 rounded-lg shadow transition-all group-hover:shadow-xl aspect-video ${
                       index === 0 ? "w-full" : "h-64 object-cover"
                     }`}
                   />
-                </div>
-                <h4
-                  class={`font-bold leading-tight transition-colors group-hover:text-shadow-lg ${
-                    index === 0 ? "text-4xl font-bold" : "text-lg"
-                  }`}
-                >
-                  {post.data.title}
-                </h4>
-                <div
-                  class={`flex px-1 gap-4 ${index === 0 ? "justify-center" : "justify-between"}`}
-                >
-                  <FormattedDate
-                    date={post.data.pubDate}
-                    classStyles="text-[0.9em]"
-                  />
-                  <EngagementReadOnly blog={post.id} server:defer />
-                </div>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </main>
-    <Footer />
-  </body>
-</html>
+                )}
+              </div>
+              <h4
+                class={`font-bold leading-tight transition-colors group-hover:text-shadow-lg ${
+                  index === 0 ? "text-4xl font-bold" : "text-lg"
+                }`}
+              >
+                {post.data.title}
+              </h4>
+              <div
+                class={`flex px-1 gap-4 ${index === 0 ? "justify-center" : "justify-between"}`}
+              >
+                <FormattedDate
+                  date={post.data.pubDate}
+                  class="text-[0.9em]"
+                />
+                <Engagement blog={post.id} readOnly server:defer />
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>

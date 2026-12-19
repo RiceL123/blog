@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import db from '@astrojs/db';
 import mdx from '@astrojs/mdx';
@@ -11,6 +11,24 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
+
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "Lato",
+      cssVariable: "--font-lato",
+      fallbacks: ["sans-serif"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/Lato-Light.ttf"],
+            weight: 400,
+            style: "normal"
+          }
+        ]
+      }
+    }
+  ],
 
   output: 'static',
   integrations: [db(), mdx(), sitemap()],
